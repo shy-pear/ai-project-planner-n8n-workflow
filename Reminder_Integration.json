@@ -1,0 +1,153 @@
+{
+  "name": "Reminder_Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reminder/email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        -48
+      ],
+      "id": "265c1438-c9a6-44cf-a161-98d246dffa7d",
+      "name": "Webhook",
+      "webhookId": "12c9660e-5ff9-444f-a441-6f3bc04ae771"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "570b030f-7a83-4cbb-aab2-118a405665c4",
+              "leftValue": "={{ $json.headers['x-n8n-api-key'] }}",
+              "rightValue": "RvecRPilEWy5VjzZF7huQVwjWyO3GH9T",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        -48
+      ],
+      "id": "9d2e1de8-ba2d-4626-8be1-bf2f87adf09c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.body.payload.scheduled_time }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        -64
+      ],
+      "id": "89b4f1e4-c046-4b3e-b506-8d1029d217c7",
+      "name": "Wait",
+      "webhookId": "f28d0da6-5603-4709-b89c-2440f0ac6532"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.postmarkapp.com/email",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"From\": \"manuss@uw.edu\",\n  \"To\": \"{{ $json.body.payload.recipient_email }}\",\n  \"Subject\": \"Reminder: {{ $json.body.payload.task_title }}\",\n  \"TextBody\": \"Hi,\\n\\nThis is your reminder for \\\"{{ $json.body.payload.task_title }}\\\" (part of project \\\"{{ $json.body.payload.project_title }}\\\").\\n\\nYour task starts at {{ $json.body.payload.event_start }}.\\n\\n— AI Project Planner\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -64
+      ],
+      "id": "0469d220-a44a-4ff6-be87-4b615fef1393",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "0QlSQvOEsO1DTdNf",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "aee5cc0e-0d7b-48f0-a5a7-2a6c04b2cc7b",
+  "meta": {
+    "instanceId": "c425c9931051aca24a0033680e356ab9f3280b1728a19680b3e6d90aaf131922"
+  },
+  "id": "iQsSF7irs22zbJlO",
+  "tags": []
+}

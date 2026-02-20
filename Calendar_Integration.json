@@ -1,0 +1,148 @@
+{
+  "name": "Calendar_Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "kittens.and.meows@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kittens.and.meows@gmail.com"
+        },
+        "start": "={{ $json[\"body.tasks\"].startTime }}",
+        "end": "={{ $json[\"body.tasks\"].endTime }}",
+        "additionalFields": {
+          "summary": "={{ $json[\"body.tasks\"].title }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        144
+      ],
+      "id": "6de12e5e-67dc-4ffa-8fa4-3bec4b0704f1",
+      "name": "Create an event1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Xx5eFAUHiDHr6iVm",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "calendar-create",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        160
+      ],
+      "id": "7610b33e-166b-4a15-ba90-a835d58a5452",
+      "name": "Webhook",
+      "webhookId": "e14b0ab8-3373-4e22-ad59-402f2f3af244"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "af9920a7-991f-413a-b87d-7ce6ea27fe24",
+              "leftValue": "={{ $json.headers['x-internal-api-key'] }}",
+              "rightValue": "RvecRPilEWy5VjzZF7huQVwjWyO3GH9T",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        160
+      ],
+      "id": "042922ad-5f68-4f58-8778-bdbe8fbda53a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.tasks",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        144
+      ],
+      "id": "54511b1e-db9d-4f75-bf8d-81891cc31817",
+      "name": "Split Out"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Create an event1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cb2c53a7-59ac-4ff5-8f50-46df6fccedfe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c425c9931051aca24a0033680e356ab9f3280b1728a19680b3e6d90aaf131922"
+  },
+  "id": "6r19oqEargXUR5zm",
+  "tags": []
+}
